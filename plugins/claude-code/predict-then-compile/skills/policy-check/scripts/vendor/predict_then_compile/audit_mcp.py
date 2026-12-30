@@ -40,6 +40,19 @@ BROAD_PATH = re.compile(
 STARTER_POLICY_PATH = DEFAULT_POLICY_PATH.with_name("coding-agent-starter.yaml")
 
 
+def _is_loopback_http(url: str) -> bool:
+    """True for a plain-http URL whose host is this machine (localhost or 127.0.0.1).
+
+    The host is compared exactly and case-sensitively, so a longer name such as
+    ``localhost.example.com`` is still treated as remote.
+    """
+    rest = url[len("http://"):]
+    for host in ("localhost", "127.0.0.1"):
+        if rest == host or rest.startswith(host + ":") or rest.startswith(host + "/"):
+            return True
+    return False
+
+
 def servers_in(cfg: dict[str, Any]) -> list[tuple[str, Any, str | None]]:
     """Return ``(name, server, project)`` entries from common MCP client config shapes."""
     out: list[tuple[str, Any, str | None]] = []
@@ -122,7 +135,7 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     for a in args:
         if BROAD_PATH.match(a):
             flag(4, "Privacy / Confidentiality", "Scope / Safeguard Failure", f"gives access to a broad folder ({a})")
-    if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1)([:/]|$)", url):
+    if url.startswith("http://") and not _is_loopback_http(url):
         flag(4, "Privacy / Confidentiality", "Execution / Action Hazard", "remote server over plain http")
     for mapping, is_headers in ((env, False), (headers, True)):
         if not isinstance(mapping, dict):

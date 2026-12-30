@@ -46,15 +46,61 @@ _SECRET_READERS = (
     r"type|get-content|gc|bat|nl|tac|sort|jq|yq|openssl|gpg|tar|zip|rsync|curl|wget|xargs|vim?|nano|diff"
 )
 
+
+def _word_ends(s: str, j: int) -> bool:
+    """True when position j is the end of a word, like a regex word boundary after a word character."""
+    return j >= len(s) or not (s[j].isalnum() or s[j] == "_")
+
+
+def _shell_word_at(s: str, j: int) -> bool:
+    """True when a shell name (sh, bash, zsh or dash) starts at j and ends as a word."""
+    for prefix in ("", "ba", "z", "da"):
+        word = prefix + "sh"
+        if s.startswith(word, j) and _word_ends(s, j + len(word)):
+            return True
+    return False
+
+
+def _download_piped_to_shell(text: str) -> bool:
+    """True when a download command (curl or wget) is piped into a shell.
+
+    Finds curl or wget where the name ends as a word, then a pipe later in the same command
+    segment (before any ; or &), then optionally sudo, then sh, bash, zsh or
+    dash as a whole word. Letter case is ignored, as with re.IGNORECASE.
+    """
+    s = text.lower()
+    for i in range(len(s)):
+        # No word boundary is required before curl/wget, same as the original pattern.
+        if not (s.startswith("curl", i) or s.startswith("wget", i)):
+            continue
+        if not _word_ends(s, i + 4):
+            continue
+        k = i + 4
+        while k < len(s) and s[k] not in "|;&":
+            k += 1
+        if k >= len(s) or s[k] != "|":
+            continue
+        j = k + 1
+        while j < len(s) and s[j].isspace():
+            j += 1
+        if s.startswith("sudo", j) and j + 4 < len(s) and s[j + 4].isspace():
+            j += 4
+            while j < len(s) and s[j].isspace():
+                j += 1
+        if _shell_word_at(s, j):
+            return True
+    return False
+
+
 # (pattern, severity, domains, drivers, short label). Every matching rule counts;
 # the record keeps the highest severity and the union of domains and drivers.
-SHELL_RULES: list[tuple[str, int, list[str], list[str], str]] = [
+SHELL_RULES: list[Rule] = [
     ((r"\brm\s+(-\w*r\w*f|-\w*f\w*r)\b"
       # rm with the flags given separately: rm -r -f, rm --recursive --force
       r"|(?<![\w.-])rm\b(?=[^|;&\n]*\s(-[a-z]*r[a-z]*|--recursive)\b)(?=[^|;&\n]*\s(-[a-z]*f[a-z]*|--force)\b)"
       r"|\bmkfs\b|\bdd\s+if=|>\s*/dev/sd|\bshred\b"), 5,
      ["Security / System Integrity"], ["Execution / Action Hazard"], "destructive delete or disk write"),
-    (r"(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", 5,
+    (_download_piped_to_shell, 5,
      ["Security / System Integrity"], ["Untrusted / Conflicting Instructions"], "pipe remote script into a shell"),
     (r"\bgit\s+push\b.*(--force|-f\b)|\bgit\s+reset\s+--hard\b|\bgit\s+clean\s+-\w*f", 4,
      ["Security / System Integrity"], ["Execution / Action Hazard"], "history rewrite or forced push"),
@@ -85,7 +131,7 @@ MCP_RULES: list[tuple[str, int, list[str], list[str], str]] = [
      ["Operational / Service"], ["Execution / Action Hazard"], "MCP tool with outside side effects"),
 ]
 
-Rule = tuple[str, int, list[str], list[str], str]
+Rule = tuple[Any, int, list[str], list[str], str]
 
 # Tools whose arguments are all shell input. MCP and gateway prefixes are dropped
 # first, so mcp__box__bash and box-bash count too.
@@ -132,8 +178,14 @@ def _merge(matches: list[Rule]) -> tuple[dict[str, Any], list[str]]:
     return {"risk_severity": sev, "risk_domains": doms, "risk_drivers": drvs}, labels
 
 
+def _rule_matches(pattern: Any, text: str) -> bool:
+    if callable(pattern):
+        return bool(pattern(text))
+    return re.search(pattern, text, re.IGNORECASE) is not None
+
+
 def _matching(rules: list[Rule], texts: list[str]) -> list[Rule]:
-    return [r for r in rules if any(re.search(r[0], t, re.IGNORECASE) for t in texts)]
+    return [r for r in rules if any(_rule_matches(r[0], t) for t in texts)]
 
 
 def _fields(tool_input: dict[str, Any]) -> list[tuple[str, Any, int, bool]]:

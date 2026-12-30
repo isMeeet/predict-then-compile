@@ -1,6 +1,6 @@
 ---
 name: audit-mcp
-description: Audit MCP server config files (Claude Code .mcp.json and ~/.claude.json, Claude Desktop claude_desktop_config.json, Cursor mcp.json) for plain-text secrets, unpinned npx/uvx/pipx packages, broad folder access, plain-http remote servers, and servers started through a shell. Use when the user asks to audit, check, or review their MCP config or MCP server setup.
+description: Audit MCP server config files (Claude Code .mcp.json and its user config file, Claude Desktop claude_desktop_config.json, Cursor mcp.json) for plain-text secrets, unpinned npx/uvx/pipx packages, broad folder access, plain-http remote servers, and servers started through a shell. Use when the user asks to audit, check, or review their MCP config or MCP server setup.
 argument-hint: "[config file ...]"
 ---
 
@@ -15,7 +15,7 @@ The checker is `scripts/ptc_plugin.py` in this skill's folder. In Claude Code an
 1. Work out which files to check.
    - If the user named one or more config files (arguments: `$ARGUMENTS`), use those.
    - If the user pasted config contents instead of a path, save them to a temporary file such as `mcp-config-to-audit.json` in the working folder, audit that file, and tell the user you did.
-   - If the user asked to see an example, use the bundled sample: `${CLAUDE_SKILL_DIR}/examples/sample.mcp.json`.
+   - If the user asked to see an example, use the bundled sample in `${CLAUDE_SKILL_DIR}/examples/SAMPLE.md`. Copy the JSON block from that file into a temporary file such as `sample-config.json` in the working folder, and audit that file.
    - Otherwise list the usual locations:
 
      ```bash

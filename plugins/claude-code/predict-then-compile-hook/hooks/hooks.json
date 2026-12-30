@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/ptc_plugin.py",
+              "hook",
+              "--host",
+              "claude"
+            ],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

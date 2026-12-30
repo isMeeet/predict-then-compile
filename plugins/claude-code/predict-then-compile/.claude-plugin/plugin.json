@@ -1,0 +1,24 @@
+{
+  "name": "predict-then-compile",
+  "displayName": "Predict-then-Compile",
+  "version": "2.5.0",
+  "description": "Audit MCP server configs for plain-text secrets, unpinned packages, broad folder access, plain-http remotes, and shell launchers, and see what a readable YAML policy would decide for a command. Read-only, runs locally, no network.",
+  "author": {
+    "name": "Sudheer Kumar Vallandas",
+    "url": "https://github.com/sudheervallandas"
+  },
+  "homepage": "https://github.com/sudheervallandas/predict-then-compile/tree/main/plugins/claude-code/predict-then-compile",
+  "repository": "https://github.com/sudheervallandas/predict-then-compile",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "security",
+    "audit",
+    "policy",
+    "guardrails",
+    "secrets"
+  ],
+  "documentationUrl": "https://github.com/sudheervallandas/predict-then-compile/tree/main/plugins/claude-code/predict-then-compile#readme",
+  "supportUrl": "https://github.com/sudheervallandas/predict-then-compile/issues",
+  "privacyPolicyUrl": "https://github.com/sudheervallandas/predict-then-compile/tree/main/plugins/claude-code/predict-then-compile#what-runs-and-what-data-it-uses"
+}

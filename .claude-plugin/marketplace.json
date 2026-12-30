@@ -1,0 +1,20 @@
+{
+  "name": "predict-then-compile",
+  "owner": {
+    "name": "Sudheer Kumar Vallandas",
+    "url": "https://github.com/sudheervallandas"
+  },
+  "description": "Claude plugins from predict-then-compile: an MCP config audit and a YAML policy check, plus an optional PreToolUse policy hook for Claude Code.",
+  "plugins": [
+    {
+      "name": "predict-then-compile",
+      "source": "./plugins/claude-code/predict-then-compile",
+      "description": "Audit MCP server configs and see what a readable YAML policy would decide for a command. Read-only, local, no network."
+    },
+    {
+      "name": "predict-then-compile-hook",
+      "source": "./plugins/claude-code/predict-then-compile-hook",
+      "description": "PreToolUse hook that applies the predict-then-compile YAML policy to Bash, file, and MCP tool calls in Claude Code."
+    }
+  ]
+}

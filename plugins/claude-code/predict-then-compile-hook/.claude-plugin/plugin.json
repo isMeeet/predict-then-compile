@@ -1,0 +1,31 @@
+{
+  "name": "predict-then-compile-hook",
+  "displayName": "Predict-then-Compile Policy Hook",
+  "version": "2.5.0",
+  "description": "PreToolUse hook that checks Bash commands, file reads and edits, and MCP tool calls against a readable YAML policy before Claude Code runs them. Denies credential reads, destructive deletes, and piped remote scripts; asks before pushes, deploys, and sudo.",
+  "author": {
+    "name": "Sudheer Kumar Vallandas",
+    "url": "https://github.com/sudheervallandas"
+  },
+  "homepage": "https://github.com/sudheervallandas/predict-then-compile/tree/main/plugins/claude-code/predict-then-compile-hook",
+  "repository": "https://github.com/sudheervallandas/predict-then-compile",
+  "license": "Apache-2.0",
+  "keywords": [
+    "hooks",
+    "security",
+    "policy",
+    "guardrails",
+    "permissions"
+  ],
+  "documentationUrl": "https://github.com/sudheervallandas/predict-then-compile/tree/main/plugins/claude-code/predict-then-compile-hook#readme",
+  "supportUrl": "https://github.com/sudheervallandas/predict-then-compile/issues",
+  "privacyPolicyUrl": "https://github.com/sudheervallandas/predict-then-compile/tree/main/plugins/claude-code/predict-then-compile-hook#what-runs-and-what-data-it-uses",
+  "userConfig": {
+    "policy_file": {
+      "type": "file",
+      "title": "Custom policy file",
+      "description": "Optional path to your own YAML or JSON policy. Leave empty to use the bundled coding-agent-starter policy.",
+      "required": false
+    }
+  }
+}

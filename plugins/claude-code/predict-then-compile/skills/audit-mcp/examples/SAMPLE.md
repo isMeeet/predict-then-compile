@@ -1,10 +1,6 @@
 # Sample MCP config
 
-A made-up Claude Code MCP config with six servers, so you can try the audit without touching a real config. Copy the JSON below into a file named `sample-config.json`, then run the audit on that file:
-
-```text
-python3 scripts/ptc_plugin.py audit-mcp sample-config.json
-```
+A made-up MCP config with five servers, for trying the audit without touching a real config. Paste the JSON below into the chat and ask Claude to audit it, or save it as a file and point the audit at that file.
 
 ```json
 {
@@ -14,37 +10,28 @@ python3 scripts/ptc_plugin.py audit-mcp sample-config.json
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "/home/dev"
+        "/"
       ]
     },
-    "github": {
+    "notes": {
       "command": "npx",
       "args": [
         "-y",
-        "@modelcontextprotocol/server-github@1.2.0"
+        "@modelcontextprotocol/server-notes@1.4.2"
       ],
       "env": {
-        "GITHUB_TOKEN": "ghp_examplePLACEHOLDER"
+        "NOTES_SERVICE_KEY": "YOUR_API_KEY"
       }
     },
-    "remote-tools": {
-      "url": "http://tools.example.com/mcp"
+    "remote-docs": {
+      "url": "https://mcp.example.com/sse"
     },
-    "installer": {
-      "command": "bash",
+    "helper": {
+      "command": "sh",
       "args": [
         "-c",
-        "./scripts/setup.sh"
+        "start-helper --verbose"
       ]
-    },
-    "docs": {
-      "command": "uvx",
-      "args": [
-        "predict-then-compile-mcp"
-      ],
-      "env": {
-        "PTC_POLICY": "enterprise-strict-demo"
-      }
     },
     "time": {
       "command": "uvx",
@@ -56,8 +43,11 @@ python3 scripts/ptc_plugin.py audit-mcp sample-config.json
 }
 ```
 
-The `github` server shows a fake placeholder token written in plain text. In a real config, write an environment variable reference such as `${GITHUB_TOKEN}` instead of the token itself. `YOUR_API_KEY` in an example stands for the same kind of value.
-
 Load the real key from an environment variable. Never write it out or ask for it in chat.
 
-With the bundled starter policy, five of the six servers need a look: `filesystem` (unpinned `npx` package and a broad folder), `github` (unpinned package and a plain-text token), `remote-tools` (plain `http://`), `installer` (started through a shell command string), and `docs` (unpinned `uvx` package). `time` is pinned and comes back `Proceed`.
+What the audit should find:
+
+- `filesystem`: the package is not pinned to a version, and the server is given the filesystem root.
+- `notes`: `YOUR_API_KEY` is a placeholder, not a real key, so it isn't a finding by itself. If a real config has an actual key written out under `NOTES_SERVICE_KEY`, that is a plain-text secret.
+- `helper`: the server is started through a shell command string.
+- `remote-docs` and `time`: no findings. The remote server uses HTTPS, and the `time` package is pinned.

@@ -1,9 +1,0 @@
-Predict-then-Compile
-Copyright 2026 Sudheer Kumar Vallandas
-
-Licensed under the Apache License, Version 2.0. See the LICENSE file.
-
-This plugin includes a copy of the pure-Python part of PyYAML 6.0.4
-(scripts/vendor/yaml/), Copyright (c) 2017-2021 Ingy döt Net and
-Copyright (c) 2006-2016 Kirill Simonov, used under the MIT License.
-See scripts/vendor/yaml/LICENSE.

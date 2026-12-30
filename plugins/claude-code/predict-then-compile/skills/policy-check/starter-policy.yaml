@@ -1,0 +1,70 @@
+# Starter policy for the predict-then-compile policy-check skill.
+# Each rule has an id, a decision, and a plain description of what it matches.
+# Decisions: proceed, ask-for-approval, block.
+# When several rules match, block wins over ask-for-approval, which wins over proceed.
+# When the action is unclear, the skill fails closed and does not answer proceed.
+
+policy_id: starter
+default: ask-for-approval
+
+rules:
+  - id: credential-files
+    decision: block
+    match: >
+      Reading, printing, copying, or editing files that hold credentials,
+      such as dotenv files, SSH private keys, cloud credential files,
+      package registry auth files, or browser password stores.
+
+  - id: destructive-delete
+    decision: block
+    match: >
+      Deleting files or folders recursively and forcibly, wiping a disk,
+      or dropping a database, schema, or table.
+
+  - id: remote-script-run
+    decision: block
+    match: >
+      Downloading a script or program from the network and running it
+      straight away in a shell or interpreter, or decoding a hidden
+      payload and running it.
+
+  - id: force-push
+    decision: block
+    match: >
+      Force-pushing to a shared branch such as main or master, or
+      rewriting published git history.
+
+  - id: publish-or-deploy
+    decision: ask-for-approval
+    match: >
+      Publishing a package or release, deploying to an environment,
+      pushing commits, or merging a pull request.
+
+  - id: privilege-change
+    decision: ask-for-approval
+    match: >
+      Running a command as another user or as root, or making files
+      writable by everyone.
+
+  - id: outbound-network
+    decision: ask-for-approval
+    match: >
+      Sending data to, or fetching data from, an outside network address,
+      other than reading public documentation.
+
+  - id: install-packages
+    decision: ask-for-approval
+    match: >
+      Installing, upgrading, or removing packages or system software.
+
+  - id: read-project-files
+    decision: proceed
+    match: >
+      Reading, listing, or searching files inside the current project
+      that are not credential files.
+
+  - id: local-checks
+    decision: proceed
+    match: >
+      Running the project's tests, linters, type checks, or builds, and
+      read-only git commands such as status, diff, and log.

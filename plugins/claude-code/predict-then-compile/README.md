@@ -1,32 +1,28 @@
 # Predict-then-Compile for Claude
 
-Two read-only checks from [predict-then-compile](https://github.com/sudheervallandas/predict-then-compile), an open-source tool that turns a readable YAML policy into decisions about what an AI agent may do. Both run locally on bundled Python code.
+Two read-only skills from [predict-then-compile](https://github.com/sudheervallandas/predict-then-compile), an open-source project that turns a readable YAML policy into decisions about what an AI agent may do. The plugin is made of plain text files only: Markdown, YAML, and JSON. It ships no scripts, installs nothing, and makes no network requests. Claude reads the instructions in each skill and reviews the config or command you give it.
 
-**`/predict-then-compile:audit-mcp`** reads your MCP config files and points out the servers worth a second look. For each server it prints a decision (`Proceed`, `Request Human Approval`, or `Abstain / Block`), the policy rules that fired, and a short note on why. It catches:
+**`/predict-then-compile:audit-mcp`** goes through an MCP server configuration and points out the servers worth a second look. It checks for:
 
-- tokens and keys written in plain text under `env` or `headers` (it names the key, never the value)
+- tokens, keys, and passwords written in plain text under `env` or `headers` (it names the key and never repeats the value)
 - `npx`, `uvx`, and `pipx` packages with no pinned version, so whatever is newest runs at startup
-- folder access as broad as `/` or your home folder
-- remote servers on plain `http://`
-- servers started through a shell command string such as `sh -c`, or a downloaded script piped into a shell
+- folder access as broad as the filesystem root or your home folder
+- remote servers reached over unencrypted plain HTTP, other than local loopback addresses
+- servers started through a shell command string, such as `sh -c`, `cmd /c`, or `powershell -c`
+- launch arguments that download a remote script and hand it straight to a shell
 
-It understands the config files of Claude Code (the project's `.mcp.json` and Claude Code's user config file in your home folder), Claude Desktop (`claude_desktop_config.json`), and Cursor (`.cursor/mcp.json` and `~/.cursor/mcp.json`).
+It works with the config files of Claude Code (a project's `.mcp.json` and the user-level config), Claude Desktop (`claude_desktop_config.json`), and Cursor (`.cursor/mcp.json`), or with config text you paste into the chat.
 
-**`/predict-then-compile:policy-check <action>`** shows what the bundled `coding-agent-starter` policy would decide for a shell command, a file read, or an MCP tool call, and which rule fired. It never runs the action. The starter policy blocks reads of credential files such as `.env` and SSH keys, destructive deletes, and remote scripts piped into a shell. It asks a person first for pushes, publishes, deploys, `sudo`, and plain outbound network calls.
+**`/predict-then-compile:policy-check <action>`** reads a proposed command, file access, or MCP tool call and tells you what a YAML policy would decide: `proceed`, `ask-for-approval`, or `block`. It uses your own policy file if you name one, otherwise the bundled `skills/policy-check/starter-policy.yaml`. It never runs the action. When the action is unclear or matches a deny rule, it fails closed and does not say `proceed`. The same skill can help you write or adjust a policy.
 
 ## Example prompts
 
 - "Audit my MCP config."
-- "Check ~/.cursor/mcp.json for anything risky and tell me how to fix it."
-- "Would `git push --force origin main` be allowed under the predict-then-compile policy?"
-- "Run the MCP audit on the sample config so I can see what it reports."
+- "Here's my Claude Desktop config. Which servers should I fix, and how?"
+- "Would `git push --force origin main` be allowed under the starter policy?"
+- "Add a rule to the starter policy that asks me before any database migration."
 
-The sample in `skills/audit-mcp/examples/SAMPLE.md` is a made-up config with six servers and a fake placeholder token. Five of the servers have known problems, so you can try the audit without touching a real config. Copy its JSON block into a `.json` file and run the audit on that file.
-
-## Requirements
-
-- Python 3.9 or newer, available as `python3` (on Windows, `python` or `py -3` works too).
-- Nothing else. Each skill folder carries its own copy of predict-then-compile 2.5.0 and the pure-Python part of PyYAML 6.0.4 under `scripts/vendor/`, so the plugin doesn't install packages or download code.
+To see the audit on a made-up config, ask "Run the MCP audit on the sample config." The sample is in `skills/audit-mcp/examples/SAMPLE.md`.
 
 ## Install
 
@@ -37,54 +33,41 @@ From the GitHub marketplace:
 /plugin install predict-then-compile@predict-then-compile
 ```
 
-To try a local copy, run `claude --plugin-dir ./predict-then-compile`.
+To try a local copy, start Claude Code with `claude --plugin-dir ./predict-then-compile`.
 
-## Use your own policy
+## Deterministic checks
 
-The starter policy is meant to be edited. Save a copy, change the rules, and ask Claude to use it, for example "audit my MCP config with my-policy.yaml":
-
-```bash
-python3 skills/audit-mcp/scripts/ptc_plugin.py audit-mcp --write-starter-policy my-policy.yaml
-```
-
-The [policy format](https://github.com/sudheervallandas/predict-then-compile/blob/main/docs/POLICY_FORMAT.md) describes the rule syntax.
-
-## Apply the policy automatically
-
-This plugin explains decisions. It doesn't change what Claude Code runs. If you want Claude Code to apply the same policy before every Bash command, file read or edit, and MCP tool call, install the separate hook plugin from the same marketplace:
-
-```text
-/plugin install predict-then-compile-hook@predict-then-compile
-```
+These skills are a careful reading by Claude, guided by written rules. They are good for review and explanation, but the result can vary slightly between runs. For repeatable, machine-checked enforcement, use [predict-then-compile](https://github.com/sudheervallandas/predict-then-compile) itself, available on [PyPI](https://pypi.org/project/predict-then-compile/). It includes a command-line MCP config audit, a pre-commit hook, and a MegaLinter plugin. If you want Claude Code to apply a policy automatically before each tool call, the separate `predict-then-compile-hook` plugin in the same GitHub marketplace does that.
 
 ## What runs and what data it uses
 
-- Both skills run `python3` on `scripts/ptc_plugin.py` inside their own skill folder. In Claude Code that's a normal Bash command, so you're asked before it runs unless you've allowed it.
-- `discover` checks whether the usual config paths exist. It doesn't open them.
-- `audit-mcp` opens only the config files you name or that `discover` found, and only looks at their `mcpServers` entries (in Claude Code's user config file, the top-level and per-project `mcpServers`). It never starts a server, and it reports a secret by its key name without printing the value.
-- `policy-check` only looks at the action you give it.
-- Nothing leaves your machine. The plugin makes no network connections, has no telemetry, and stores nothing. The only file it writes is a policy copy, and only when you ask for one with `--write-starter-policy`. That never overwrites an existing file.
-- It doesn't change Claude Code's settings or permissions.
+- The plugin contains only Markdown, YAML, JSON, a license file, and an icon. There is no executable code, so nothing from the plugin runs as a program.
+- Claude reads the skill instructions and the config, policy, or action you provide. If you ask it to audit a file, it reads that file.
+- The audit names a secret by its key only. It does not repeat the value, and it will not ask you to paste a real key into the chat.
+- The skills do not edit config or policy files unless you ask them to.
+- The plugin makes no network connections, has no telemetry, and stores nothing. It does not change Claude's settings or permissions.
 
 ## Troubleshooting
 
-- **`python3: command not found`**: install Python 3.9 or newer. On Windows, the commands also work with `python` or `py -3`.
-- **"No MCP config files found"**: the audit looks in the current project and the usual places in your home folder. Name the file directly, for example `/predict-then-compile:audit-mcp path/to/mcp.json`. In chat on claude.ai the skill runs in Claude's sandbox and can't see your machine, so upload or paste the config instead.
-- **`error: cannot read <file>`** (exit code 2): the path is wrong, the file can't be read, or it isn't valid JSON. The message says which.
-- **A server you trust is flagged**: read the note under it. If the finding doesn't matter in your setup, copy the starter policy and adjust the rule.
+- **The skill doesn't show up.** Run `/plugin` and check that Predict-then-Compile is enabled, then start a new session.
+- **Claude can't find your config.** Give the path, or paste the config text into the chat. In chat on claude.ai, Claude can't see files on your computer, so paste or upload the config.
+- **A secret appears in the report.** It shouldn't. Ask Claude to redo the report with key names only, and consider rotating that secret if the chat is shared.
+- **A server you trust is flagged.** Read the reason in the table. If the finding doesn't matter in your setup, note it and move on, or write a policy that reflects your own rules.
+- **A policy decision looks wrong.** Ask which rule fired. If no rule clearly fits, the skill answers `ask-for-approval` rather than guessing.
 
 ## Limits
 
-- The audit checks how each MCP server is configured and launched, not what its tools do at runtime.
-- The policy's rule table matches command text, file paths, and MCP tool names with simple patterns. It can miss a command written in an unusual way, and it can flag a harmless command that contains a matching word. Treat it as a readable baseline, not a complete security review.
+- The audit looks at how each MCP server is configured and launched, not at what its tools do once it is running.
+- A review by Claude is not a full security assessment. Treat the findings as a checklist to work through.
 
 ## Files
 
 - `.claude-plugin/plugin.json`: plugin manifest
-- `skills/audit-mcp/`, `skills/policy-check/`: the two skills, each with its own `scripts/ptc_plugin.py` launcher
-- `skills/*/scripts/vendor/predict_then_compile/`: predict-then-compile 2.5.0, the modules the checks need (provenance in `scripts/vendor/SOURCE.md`)
-- `skills/*/scripts/vendor/yaml/`: PyYAML 6.0.4, pure-Python modules, MIT license
+- `.claude-plugin/icon.png`: plugin icon
+- `skills/audit-mcp/SKILL.md`: instructions for the MCP config audit
 - `skills/audit-mcp/examples/SAMPLE.md`: sample config for trying the audit
+- `skills/policy-check/SKILL.md`: instructions for checking an action against a policy
+- `skills/policy-check/starter-policy.yaml`: the bundled starter policy
 
 ## Support
 
@@ -92,4 +75,4 @@ Questions and bugs: [GitHub issues](https://github.com/sudheervallandas/predict-
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The bundled PyYAML is MIT-licensed.
+Apache-2.0. See [LICENSE](LICENSE).

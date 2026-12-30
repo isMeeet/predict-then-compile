@@ -53,7 +53,8 @@ def test_catalog_lists_exactly_the_packs_in_the_folder():
     listed = [entry["file"] for entry in _catalog()["packs"]]
     assert len(listed) == len(set(listed)), f"catalog.json lists a pack twice: {listed}"
     assert sorted(listed) == sorted(p.name for p in _packs()), (
-        "catalog.json should list exactly the policy packs in policies/community/"
+        "catalog.json should list exactly the policy packs in policies/community/. "
+        "See 'How to add a pack' in policies/community/CATALOG.md."
     )
 
 

@@ -64,7 +64,7 @@
       "policy_id": "calendar-agent-demo",
       "purpose": "AI agents that create, invite attendees to, reschedule, cancel or share details of calendar meetings on behalf of a user.",
       "author": {
-        "name": "Flavio Martil",
+        "name": "Flávio Martil",
         "github": "flaviomartil",
         "as_written": "Flavio Martil (@flaviomartil)"
       },

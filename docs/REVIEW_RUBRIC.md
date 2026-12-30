@@ -10,7 +10,7 @@ Thanks for sending a pull request. This page writes down how I review, merge and
 
 ## What I look for
 
-1. **It fits the issue.** The PR does what the linked issue asks, including its acceptance criteria, and doesn't mix in unrelated changes. Link the issue in the description (`Closes #123`).
+1. **It fits the issue.** The PR does what the linked issue asks, including its acceptance criteria, and doesn't mix in unrelated changes. Link the issue in the description (`Closes #<issue number>`).
 2. **Tests and CI are green.** CI runs `pytest` on Python 3.9 to 3.13 and `mypy predict_then_compile`, so both need to pass. Please run them locally before pushing.
 3. **No behavior change without a test.** Every bug fix or new feature comes with a test that fails before the change and passes after. Tests must run without the AgentRisk dataset or API keys.
 4. **The ground rules still hold.** The compiler stays deterministic, and invalid or ambiguous input fails closed instead of quietly falling back to something permissive.

@@ -93,7 +93,10 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     base = Path(cmd).name
     if base in ("sh", "bash", "zsh") and any(a in ("-c", "-lc") for a in args):
         flag(4, "Security / System Integrity", "Execution / Action Hazard", "starts through a shell command string")
-    if re.search(r"(curl|wget).*\|\s*(ba)?sh", " ".join([cmd] + args)):
+    if re.search(
+        r"(curl|wget).*\|\s*(?:sudo\s+)?(?:/(?:[\w.+-]+/)*)?(?:ba|z)?sh\b",
+        " ".join([cmd] + args),
+    ):
         flag(
             5,
             "Security / System Integrity",

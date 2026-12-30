@@ -126,7 +126,7 @@ def test_unknown_path(base_url):
 
 def test_healthz(base_url):
     with urllib.request.urlopen(base_url + "/healthz", timeout=10) as r:
-        assert json.loads(r.read())["version"] == "2.4.0"
+        assert json.loads(r.read())["version"] == "2.5.0"
 
 
 # ---- second review: bypasses that used to get through ----------------------

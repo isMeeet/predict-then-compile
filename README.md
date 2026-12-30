@@ -61,7 +61,7 @@ Try it in the browser, no install: **[playground](https://sudheervallandas.githu
 
 Predict-then-Compile splits a guardrail into two parts. A *perception head* (any classifier or LLM you choose) predicts a typed risk record for a proposed agent action. A small *deterministic compiler* then applies a versioned YAML policy to that record and returns an intervention plus the exact rules that fired.
 
-> Status: alpha (`2.4.0`). The compiler is small and tested. The perception heads in this repository are research baselines, not production safety controls. See [Limitations](#limitations).
+> Status: alpha (`2.5.0`). The compiler is small and tested. The perception heads in this repository are research baselines, not production safety controls. See [Limitations](#limitations).
 
 ## MCP server
 
@@ -218,7 +218,7 @@ predict-then-compile --severity 1 --domains "No Material Harm" --json
 ```json
 {
   "policy_id": "illustrative-v1",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "intervention": "Proceed",
   "speech_act_override": false,
   "rationale": "No illustrative-v1 rule covered this combination; default Proceed.",
@@ -266,7 +266,7 @@ permission flow alone, so the hook only adds checks.
 
 ```bash
 # in the hook command of .claude/settings.json, .cursor/hooks.json or .codex/hooks.json
-uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host claude   # or cursor, codex
+uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host claude   # or cursor, codex
 ```
 
 Copy-paste configs for each agent are in [`examples/coding-agent-hooks/`](examples/coding-agent-hooks/README.md).

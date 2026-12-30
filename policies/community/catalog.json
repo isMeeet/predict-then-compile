@@ -4,7 +4,7 @@
   "updated": "2026-12-29",
   "repository": "https://github.com/sudheervallandas/predict-then-compile",
   "license": "Apache-2.0",
-  "release_note": "None of these packs is in a tagged release yet. The latest release, v2.4.0, was tagged on 2026-12-22 before the community folder was added, so each pack will first ship in the next release.",
+  "release_note": "All four packs first shipped in v2.5.0, released on 2026-12-29.",
   "packs": [
     {
       "file": "mcp-file-access.md",
@@ -22,7 +22,7 @@
         "note": "Added directly on main together with the pack template and validation test."
       },
       "added_on": "2026-12-22",
-      "first_release": null
+      "first_release": "v2.5.0"
     },
     {
       "file": "sql-agent.md",
@@ -39,7 +39,7 @@
         "commit": "746e013"
       },
       "added_on": "2026-12-24",
-      "first_release": null
+      "first_release": "v2.5.0"
     },
     {
       "file": "email-agent.md",
@@ -56,7 +56,7 @@
         "commit": "313099d"
       },
       "added_on": "2026-12-25",
-      "first_release": null
+      "first_release": "v2.5.0"
     },
     {
       "file": "calendar-agent.md",
@@ -73,7 +73,7 @@
         "commit": "0a293fc"
       },
       "added_on": "2026-12-29",
-      "first_release": null
+      "first_release": "v2.5.0"
     }
   ]
 }

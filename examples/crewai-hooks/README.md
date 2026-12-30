@@ -3,7 +3,7 @@
 `ptc_hook.py` provides `make_guard(policy)`, a before-tool-call hook for CrewAI. Before each tool executes it computes a typed risk record, compiles it under the YAML policy, and lets the tool run only on `Proceed`. Otherwise it raises `HookAborted` and CrewAI skips the tool. Errors (unknown tool, invalid record) block.
 
 ```bash
-pip install crewai==1.15.54 predict-then-compile==2.4.0
+pip install crewai==1.15.54 predict-then-compile==2.5.0
 python run_demo.py
 ```
 

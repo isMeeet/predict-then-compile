@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host codex"
+            "command": "uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host codex"
           }
         ]
       }

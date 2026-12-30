@@ -4,63 +4,58 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## 2.5.0 - 2026-12-29
+
+Most of this release came from outside contributors. Thanks to everyone who sent a pull request, a policy pack, or a bug report since 2.4.0.
+
+### Added
+
 - Add a pre-commit hook (`audit-mcp`) and a MegaLinter plugin that check MCP client configs and fail when a server needs a look. Both run the new `predict-then-compile-mcp-check` command, which reports like `audit-mcp` and exits 1 when any server gets a decision other than `Proceed` (#123).
-- `audit-mcp` now only reports a `curl`/`wget` pipe as running a remote script when the
-  pipe target is `sh`, `bash` or `zsh` (optionally after `sudo` and optionally by path),
-  so `| sha256sum` is no longer flagged and `| sudo bash`, `| zsh` and `| /bin/bash` are
-  caught (#119).
-- `audit-mcp` now flags plain-text Authorization, Proxy-Authorization and Cookie headers
-  without printing their values (#102).
-- `audit-mcp` now checks both top-level `mcpServers` and per-project `projects.<path>.mcpServers` in `~/.claude.json`, keeping same-named servers from different projects separate with `name (project)` in text output and a `project` field in `--json` (#106).
-- Add `predict-then-compile --list-policies` to list bundled policy names without a risk record (#93).
-- Accept `--records -` to compile a JSON list of risk records from stdin (#90).
-- Strict policy validation now rejects empty list and dictionary defaults instead of silently treating them as `Proceed`. Unhashable policy values produce clear validation errors, while MCP `validate_policy` preserves the existing `TypeError` behaviour for non-iterable `safe_acts` values such as `5` (#64).
-- Add `--fail-on-looser` to policy diff for CI enforcement.
+- Add `predict-then-compile-diff` to preview stricter and looser intervention changes between two strictly validated policies on a deterministic, data-free risk grid (#51, Subhadip Paul).
+- Expose `predict-then-compile diff` as a CLI subcommand alongside `predict-then-compile-diff` (#75, Kemal Codes).
+- Add `--examples N` to `predict-then-compile diff` to set how many example records are shown per direction (`0` hides examples), and expose the same `examples` option on `policy_diff()` (#86, @maxlongartist).
+- Add `--fail-on-looser` to policy diff for CI enforcement (#92, M MOURYA).
+- Add `--records PATH` to compile a JSON list of risk records in one CLI call, returning the audit payloads in input order with optional IDs. Invalid records report their index and ID and produce no partial output (#52, Subhadip Paul).
+- Accept `--records -` to compile a JSON list of risk records from stdin (#90, @Lazorisnotgood).
+- Add `predict-then-compile --list-policies` to list bundled policy names without a risk record (#93, Tyler Beard).
+- Add community policy packs in `policies/community/`, with a template, a validation test and a devcontainer, starting with the MCP file-access pack. Outside contributors added the SQL agent policy (#45, Sagnik Banerjee), the email and messaging agent policy (#57, Shubham Mohite), and the calendar and scheduling agent policy (#98, Flávio Martil).
+- Add a catalog of the community policy packs, `policies/community/CATALOG.md` and `catalog.json`, crediting each pack's author (#125).
+- Add a pull request review rubric in `docs/REVIEW_RUBRIC.md`, linked from CONTRIBUTING.md (#125).
+- Add an offline CrewAI example, `examples/crewai-hooks/`, that gates tool calls with a before-tool-call hook and blocks on errors (#59, Anuradha Tiwari).
+- Add a Portkey AI Gateway decision service example in `examples/portkey-gateway/` (#78).
+- Add `SECURITY.md` and link security reporting from CONTRIBUTING.md.
+- Add the OpenSSF Best Practices Passing badge to the README, and a terminal demo in the README quickstart.
 
-- Show `predict-then-compile diff` in the README policy diff examples (#82).
-- Add `--examples N` to `predict-then-compile diff` to set how many example records are shown per direction (`0` hides examples), and expose the same `examples` option on `policy_diff()` (#86).
-- Reject duplicate JSON keys, missing required fields and unknown fields in GitHub Action records (#77).
-- Expose `predict-then-compile diff` as a CLI subcommand alongside `predict-then-compile-diff` (#75).
+### Changed
 
-- Both MCP servers now include `speech_acts` in `list_taxonomy` so clients can
-  discover the accepted labels for `check_action` (#71).
+- `audit-mcp` now only reports a `curl`/`wget` pipe as running a remote script when the pipe target is `sh`, `bash` or `zsh` (optionally after `sudo` and optionally by path), so `| sha256sum` is no longer flagged and `| sudo bash`, `| zsh` and `| /bin/bash` are caught (#119, Jacob Hodgkins).
+- `audit-mcp` now flags plain-text Authorization, Proxy-Authorization and Cookie headers without printing their values (#102, @prathmeshdatarv16-del).
+- `audit-mcp` now checks both top-level `mcpServers` and per-project `projects.<path>.mcpServers` in `~/.claude.json`, keeping same-named servers from different projects separate with `name (project)` in text output and a `project` field in `--json` (#106, Alen George).
+- `audit-mcp` now flags `$HOME`, `/root` and Windows home folders as broad folder access (#111, zeyad sleem).
+- `audit-mcp` now detects unpinned packages launched through `npx.cmd` and `cmd /c` (#113, Shubham Mohite).
+- `audit-mcp` now flags shell command strings passed with `-c` or `-lc` even when the shell is specified by path, such as `/bin/sh` or `/usr/bin/bash` (#68, Siyan Zhao).
+- Harden the coding-agent hook rules against split flags, other secret readers, Unicode lookalikes and MCP bypasses (#74).
+- Both MCP servers now accept `.json` file paths in `PTC_POLICY` (#34, Volkan Tuncay).
+- Both MCP servers now include `speech_acts` in `list_taxonomy` so clients can discover the accepted labels for `check_action` (#71, Aiden).
 
-- `audit-mcp` now flags shell command strings passed with `-c` or `-lc` even when
-  the shell is specified by path, such as `/bin/sh` or `/usr/bin/bash` (#68).
+### Fixed
 
-- Reject duplicate example IDs in the local Subtask 3 JSONL scorer with the
-  offending ID and line number, rather than silently replacing a row.
+- Strict YAML/JSON policy loading and MCP `validate_policy` reject repeated mapping keys with their location, rather than silently keeping the last value. `strict=False` keeps legacy behavior (#37, Aprameya Tirupati).
+- Strict validation rejects non-boolean `speech_act_gate.enabled` values, including quoted `"false"` and integers, instead of silently enabling the gate. Missing/null values stay off and `strict=False` retains legacy coercion (#47, Aprameya Tirupati).
+- Strict validation now rejects a `speech_act_gate.residual_min_severity` that is not an integer from 1 to 5. Before, `[2]` crashed with a traceback, and values such as `2.5`, `true` or `0` loaded with a different threshold than the file says. With `strict=False`, a value that can't be read as a number is now a `ValueError` that names the setting (@dylanw552).
+- Strict validation rejects `severity: []` because the rule can never match. Omit `severity` to match every level; `strict=False` retains legacy behavior (#58, @prathmeshdatarv16-del).
+- Strict validation now rejects a rule `id` that is present, non-null and not a string (list, mapping, integer, float or boolean) as a named problem, instead of crashing with `TypeError: unhashable type` or loading an odd audit-trail name. Missing/null ids still mean "unnamed" and `strict=False` is unchanged (#61, @xiohoa).
+- Strict policy validation now rejects empty list and dictionary defaults instead of silently treating them as `Proceed`. Unhashable policy values produce clear validation errors, while MCP `validate_policy` preserves the existing `TypeError` behaviour for non-iterable `safe_acts` values such as `5` (#64, @ds0008).
+- Reject duplicate JSON keys, missing required fields and unknown fields in GitHub Action records (#77, Volkan Tuncay).
+- Reject duplicate example IDs in the local Subtask 3 JSONL scorer with the offending ID and line number, rather than silently replacing a row (#66, @prathmeshdatarv16-del).
 
-- Strict validation rejects `severity: []` because the rule can never match. Omit
-  `severity` to match every level; `strict=False` retains legacy behavior (#58).
+### Documentation
 
-- Add `--records PATH` to compile a JSON list of risk records in one CLI call, returning
-  the audit payloads in input order with optional IDs. Invalid records report their index
-  and ID and produce no partial output (#52).
-
-- Add `predict-then-compile-diff` to preview stricter and looser intervention changes between
-  two strictly validated policies on a deterministic, data-free risk grid (#51).
-
-- Strict YAML/JSON policy loading and MCP `validate_policy` reject repeated mapping keys
-  with their location, rather than silently keeping the last value. `strict=False` keeps
-  legacy behavior (#37).
-
-- Both MCP servers now accept `.json` file paths in `PTC_POLICY` (#34).
-- Strict validation rejects non-boolean `speech_act_gate.enabled` values, including quoted
-  `"false"` and integers, instead of silently enabling the gate. Missing/null values stay off
-  and `strict=False` retains legacy coercion (#47).
-- Strict validation now rejects a `speech_act_gate.residual_min_severity` that is not an integer
-  from 1 to 5. Before, `[2]` crashed with a traceback, and values such as `2.5`, `true` or `0`
-  loaded with a different threshold than the file says. With `strict=False`, a value that can't be
-  read as a number is now a `ValueError` that names the setting.
-- Document `python -m predict_then_compile` as an equivalent of the `predict-then-compile` command, and link the `predict-then-compile-mcp` wrapper package on PyPI from the README's MCP server section.
-- Add an offline CrewAI example, `examples/crewai-hooks/`, that gates tool calls with a
-  before-tool-call hook and blocks on errors (#59).
-
-- Strict validation now rejects a rule `id` that is present, non-null and not a string
-  (list, mapping, integer, float or boolean) as a named problem, instead of crashing
-  with `TypeError: unhashable type` or loading an odd audit-trail name. Missing/null
-  ids still mean "unnamed" and `strict=False` is unchanged (#61).
+- Show `predict-then-compile diff` in the README policy diff examples (#82, Sophonie Sapeya Kanedja).
+- Document `python -m predict_then_compile` as an equivalent of the `predict-then-compile` command, and link the `predict-then-compile-mcp` wrapper package on PyPI from the README's MCP server section (#43, Sophonie Sapeya Kanedja).
+- Update version pins in the docs to 2.4.0 (#105, Abisena Rais). The pins now point at 2.5.0.
+- Link the Pydantic AI capability package from the README, and update `CITATION.cff`.
+- Add tests that match escaped Windows paths in CLI directory error tests (#50, Volkan Tuncay), and tests that verify the speech-act gate stays shut on residual risk (#41, Shubham Mohite).
 
 ## [2.4.0] — 2026-12-22
 

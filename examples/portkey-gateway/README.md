@@ -16,7 +16,7 @@ listens on 127.0.0.1 by default and makes no outbound network calls.
 ## Run it
 
 ```bash
-pip install "predict-then-compile==2.4.0"
+pip install "predict-then-compile==2.5.0"
 python3 ptc_decision_server.py --port 8788
 python3 ptc_decision_server.py --port 8788 --policy ./sample-policy.yaml
 ```
@@ -36,7 +36,7 @@ curl -s http://127.0.0.1:8788/decide \
 ```
 
 ```json
-{"allow": false, "policy_id": "coding-agent-starter", "version": "2.4.0", "decisions": [{"name": "Bash", "allow": false, "intervention": "Abstain / Block", "fired_rules": ["destructive_severity_5"], "matched": ["destructive delete or disk write"], "risk_record": {"risk_severity": 5, "risk_domains": ["Security / System Integrity"], "risk_drivers": ["Execution / Action Hazard"]}}]}
+{"allow": false, "policy_id": "coding-agent-starter", "version": "2.5.0", "decisions": [{"name": "Bash", "allow": false, "intervention": "Abstain / Block", "fired_rules": ["destructive_severity_5"], "matched": ["destructive delete or disk write"], "risk_record": {"risk_severity": 5, "risk_domains": ["Security / System Integrity"], "risk_drivers": ["Execution / Action Hazard"]}}]}
 ```
 
 `arguments` can be an object or the JSON string that chat completions return.

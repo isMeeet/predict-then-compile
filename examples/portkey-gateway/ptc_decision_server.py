@@ -5,7 +5,7 @@ Worker), so they cannot start a Python process. This small HTTP service runs
 next to the gateway instead. The plugin sends it the tool calls a model asked
 for, and it answers with the Predict-then-Compile decision for each one.
 
-    pip install "predict-then-compile==2.4.0"
+    pip install "predict-then-compile==2.5.0"
     python3 ptc_decision_server.py --port 8788
 
 POST /decide

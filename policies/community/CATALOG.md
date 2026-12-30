@@ -10,14 +10,14 @@ The catalog version goes up when the list or its format changes. It is separate 
 
 | Pack | Purpose | Author | Added in | First release |
 | --- | --- | --- | --- | --- |
-| [MCP file-access policy](mcp-file-access.md) (`mcp-file-access-demo`) | Agents that read, write or delete files through MCP filesystem tools, or through any tool that touches local files, secrets or source control | Sudheer Kumar Vallandas (@sudheervallandas) | Commit [`c2d9f60`](https://github.com/sudheervallandas/predict-then-compile/commit/c2d9f60), Dec 22, 2026 | Not released yet |
-| [SQL agent policy](sql-agent.md) (`sql-agent-demo`) | AI agents that query databases, retrieve records, and insert, update or delete data | Sagnik Banerjee (@Sagnik1315) | [#45](https://github.com/sudheervallandas/predict-then-compile/pull/45), Dec 24, 2026 | Not released yet |
-| [Email and messaging agent policy](email-agent.md) (`email-agent-demo`) | AI agents that draft, send, reply to, forward or archive emails and chat messages on behalf of a user | Shubham Mohite (@Shubham-Mohite7) | [#57](https://github.com/sudheervallandas/predict-then-compile/pull/57), Dec 25, 2026 | Not released yet |
-| [Calendar and scheduling agent policy](calendar-agent.md) (`calendar-agent-demo`) | AI agents that create, invite attendees to, reschedule, cancel or share details of calendar meetings on behalf of a user | Flávio Martil (@flaviomartil) | [#98](https://github.com/sudheervallandas/predict-then-compile/pull/98), Dec 29, 2026 | Not released yet |
+| [MCP file-access policy](mcp-file-access.md) (`mcp-file-access-demo`) | Agents that read, write or delete files through MCP filesystem tools, or through any tool that touches local files, secrets or source control | Sudheer Kumar Vallandas (@sudheervallandas) | Commit [`c2d9f60`](https://github.com/sudheervallandas/predict-then-compile/commit/c2d9f60), Dec 22, 2026 | [v2.5.0](https://github.com/sudheervallandas/predict-then-compile/releases/tag/v2.5.0) |
+| [SQL agent policy](sql-agent.md) (`sql-agent-demo`) | AI agents that query databases, retrieve records, and insert, update or delete data | Sagnik Banerjee (@Sagnik1315) | [#45](https://github.com/sudheervallandas/predict-then-compile/pull/45), Dec 24, 2026 | [v2.5.0](https://github.com/sudheervallandas/predict-then-compile/releases/tag/v2.5.0) |
+| [Email and messaging agent policy](email-agent.md) (`email-agent-demo`) | AI agents that draft, send, reply to, forward or archive emails and chat messages on behalf of a user | Shubham Mohite (@Shubham-Mohite7) | [#57](https://github.com/sudheervallandas/predict-then-compile/pull/57), Dec 25, 2026 | [v2.5.0](https://github.com/sudheervallandas/predict-then-compile/releases/tag/v2.5.0) |
+| [Calendar and scheduling agent policy](calendar-agent.md) (`calendar-agent-demo`) | AI agents that create, invite attendees to, reschedule, cancel or share details of calendar meetings on behalf of a user | Flávio Martil (@flaviomartil) | [#98](https://github.com/sudheervallandas/predict-then-compile/pull/98), Dec 29, 2026 | [v2.5.0](https://github.com/sudheervallandas/predict-then-compile/releases/tag/v2.5.0) |
 
 Authors are named as on their GitHub profiles, with the handle added. `catalog.json` also keeps each pack's `Author` line exactly as written, in the `as_written` field. The MCP file-access pack came in with the template and validation test in commit `c2d9f60`, not through a pull request.
 
-None of the packs is in a tagged release yet. The latest release, v2.4.0, came out on December 22, 2026, before the community folder was added. Each pack will first ship in the next release, and this table will be updated then.
+All four packs first shipped in [v2.5.0](https://github.com/sudheervallandas/predict-then-compile/releases/tag/v2.5.0), released on December 29, 2026.
 
 All packs are demonstrations, not compliance standards. See the [community policy packs README](README.md) for what that means and how to run a pack.
 

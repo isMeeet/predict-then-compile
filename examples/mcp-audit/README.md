@@ -45,4 +45,4 @@ predict-then-compile audit-mcp --write-starter-policy my-policy.yaml      # copy
 predict-then-compile audit-mcp .mcp.json --policy my-policy.yaml          # then audit with your edited policy
 ```
 
-Or, without installing anything: `uvx predict-then-compile==2.4.0 audit-mcp .mcp.json`.
+Or, without installing anything: `uvx predict-then-compile==2.5.0 audit-mcp .mcp.json`.

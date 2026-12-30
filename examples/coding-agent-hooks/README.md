@@ -12,8 +12,8 @@ outbound network calls. Everything else gets no decision, so your agent's normal
 permission flow applies. The hook never approves a call the agent would
 otherwise have asked you about.
 
-These examples pin `predict-then-compile==2.4.0`, which is the first release with
-the hook. If you already installed the package with `pip install predict-then-compile`,
+These examples pin `predict-then-compile==2.5.0`. The hook first shipped in 2.4.0,
+so any release from 2.4.0 on works. If you already installed the package with `pip install predict-then-compile`,
 you can call `predict-then-compile-hook` directly instead of going through `uvx`.
 
 ## Claude Code
@@ -29,7 +29,7 @@ Add this to `.claude/settings.json` in your project (see [`claude-settings.json`
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host claude"
+            "command": "uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host claude"
           }
         ]
       }
@@ -52,7 +52,7 @@ Add this to `.codex/hooks.json` in a trusted project, or to `~/.codex/hooks.json
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host codex"
+            "command": "uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host codex"
           }
         ]
       }
@@ -75,13 +75,13 @@ Add this to `.cursor/hooks.json` in your project, or to `~/.cursor/hooks.json`
   "version": 1,
   "hooks": {
     "beforeShellExecution": [
-      { "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host cursor" }
+      { "command": "uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host cursor" }
     ],
     "beforeMCPExecution": [
-      { "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host cursor" }
+      { "command": "uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host cursor" }
     ],
     "beforeReadFile": [
-      { "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host cursor" }
+      { "command": "uvx --from predict-then-compile==2.5.0 predict-then-compile-hook --host cursor" }
     ]
   }
 }

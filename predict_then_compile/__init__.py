@@ -23,7 +23,7 @@ from .policy_compiler import (
     record_problems,
 )
 
-__version__ = "2.4.0"
+__version__ = "2.5.0"
 
 _BUNDLED_POLICIES = {
     "illustrative-v1": DEFAULT_POLICY_PATH,

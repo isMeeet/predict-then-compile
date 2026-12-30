@@ -63,7 +63,6 @@ These skills are a careful reading by Claude, guided by written rules. They are 
 ## Files
 
 - `.claude-plugin/plugin.json`: plugin manifest
-- `.claude-plugin/icon.png`: plugin icon
 - `skills/audit-mcp/SKILL.md`: instructions for the MCP config audit
 - `skills/audit-mcp/examples/SAMPLE.md`: sample config for trying the audit
 - `skills/policy-check/SKILL.md`: instructions for checking an action against a policy

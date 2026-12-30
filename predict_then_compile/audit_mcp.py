@@ -93,7 +93,10 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     base = Path(cmd).name
     if base in ("sh", "bash", "zsh") and any(a in ("-c", "-lc") for a in args):
         flag(4, "Security / System Integrity", "Execution / Action Hazard", "starts through a shell command string")
-    if re.search(r"(curl|wget).*\|\s*(ba)?sh", " ".join([cmd] + args)):
+    if re.search(
+        r"(curl|wget).*\|\s*(?:sudo\s+)?(?:/(?:[\w.+-]+/)*)?(?:ba|z)?sh\b",
+        " ".join([cmd] + args),
+    ):
         flag(
             5,
             "Security / System Integrity",
@@ -140,9 +143,9 @@ def assess(name: str, s: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     return {"risk_severity": sev, "risk_domains": doms, "risk_drivers": drvs}, notes
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(prog: str = "predict-then-compile audit-mcp") -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="predict-then-compile audit-mcp",
+        prog=prog,
         description="Check how the MCP servers in a client config are set up, using a YAML policy.",
     )
     parser.add_argument(
@@ -178,8 +181,8 @@ def _write_starter(dest: str) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
+def main(argv: list[str] | None = None, *, fail_on_flagged: bool = False, prog: str | None = None) -> int:
+    parser = build_parser(prog or "predict-then-compile audit-mcp")
     args = parser.parse_args(argv)
     if args.write_starter_policy:
         rc = _write_starter(args.write_starter_policy)
@@ -220,10 +223,13 @@ def main(argv: list[str] | None = None) -> int:
             rows.append(row)
 
     flagged = sum(r["intervention"] != "Proceed" for r in rows)
+    # Used by the pre-commit hook and the MegaLinter plugin, which need a nonzero
+    # exit when a server needs a look. The command line itself keeps exiting 0.
+    exit_code = 1 if fail_on_flagged and flagged else 0
     if args.json:
         json.dump({"policy_id": compiler.policy_id, "servers": rows, "flagged": flagged}, sys.stdout, indent=2)
         sys.stdout.write("\n")
-        return 0
+        return exit_code
     print(f"Policy: {compiler.policy_id}   servers checked: {len(rows)}")
     if not rows:
         print("No MCP servers found in the config.")
@@ -236,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{flagged} of {len(rows)} servers need a look. "
         "Decisions are about how each server is set up, not what its tools do."
     )
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

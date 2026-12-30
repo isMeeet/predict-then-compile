@@ -1,0 +1,10 @@
+# pre-commit hooks for predict-then-compile: https://pre-commit.com
+- id: audit-mcp
+  name: audit MCP server configs
+  description: >-
+    Check how the MCP servers in .mcp.json, mcp.json, claude_desktop_config.json
+    and .claude.json are set up, and fail when a server needs a look.
+  entry: predict-then-compile-mcp-check
+  language: python
+  files: '(^|/)(\.mcp\.json|mcp\.json|claude_desktop_config\.json|\.claude\.json)$'
+  types: [json]

@@ -296,6 +296,44 @@ to save a copy of the starter policy that you can edit. Full output: [`examples/
 Both use the bundled `coding-agent-starter` policy by default. It's a starting point, so read it and
 change it to fit how you work.
 
+### pre-commit and MegaLinter
+
+To check MCP configs on every commit, add the `audit-mcp` hook to `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/sudheervallandas/predict-then-compile
+    rev: v2.5.0
+    hooks:
+      - id: audit-mcp
+```
+
+The hook runs on `.mcp.json`, `mcp.json`, `claude_desktop_config.json` and `.claude.json`, wherever
+they sit in the repo (so `.cursor/mcp.json` is included). It prints the same report as `audit-mcp`
+and fails the commit when any server gets a decision other than `Proceed`. To check against your own
+policy, pass it in `args`:
+
+```yaml
+      - id: audit-mcp
+        args: [--policy, path/to/my-policy.yaml]
+```
+
+For [MegaLinter](https://megalinter.io/latest/plugins/), add the plugin descriptor to `.mega-linter.yml`:
+
+```yaml
+PLUGINS:
+  - https://raw.githubusercontent.com/sudheervallandas/predict-then-compile/v2.5.0/mega-linter-plugin-predict-then-compile/predict-then-compile.megalinter-descriptor.yml
+```
+
+It adds the `MCP_PREDICT_THEN_COMPILE` linter, which checks the same file names and fails the same
+way. MegaLinter recommends pinning plugin URLs to a commit instead of a tag or branch, since a tag
+can be moved.
+
+Both run `predict-then-compile-mcp-check`, which prints the `audit-mcp` report and exits 1 when a
+server needs a look. Plain `audit-mcp` keeps exiting 0 after it reports findings. The hook and the
+plugin first ship in the release after 2.4.0. The examples use `v2.5.0`; if that release gets a
+different number, use the tag that release is published under.
+
 ## Pydantic AI
 
 If your agents are built with [Pydantic AI](https://ai.pydantic.dev/), there is a small companion
@@ -367,6 +405,7 @@ Predict-then-Compile is complementary to the others: a classifier or LLM judge c
 | `policies/coding-agent-starter.yaml` | Starter policy used by the coding-agent hook and `audit-mcp` |
 | `examples/` | Offline examples: policy swap, gating tool calls, and integrations with NeMo Guardrails, LangChain/LangGraph and MCP |
 | `examples/coding-agent-hooks/`, `examples/mcp-audit/` | Hook configs for Claude Code, Cursor and Codex, and a sample MCP config for `audit-mcp` |
+| `.pre-commit-hooks.yaml`, `mega-linter-plugin-predict-then-compile/` | pre-commit hook and MegaLinter plugin that run the MCP config audit |
 | `docs/QUICKSTART.md` | 5-minute quickstart: write a policy, compile a decision, swap the policy, see it fail closed |
 | `docs/POLICY_FORMAT.md` | Policy file reference: top-level keys, rule conditions, `speech_act_gate`, and taxonomy labels |
 | `tests/` | Unit tests for compilation, priority, fail-closed behavior, and strict validation |

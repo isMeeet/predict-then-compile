@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+- Add a pre-commit hook (`audit-mcp`) and a MegaLinter plugin that check MCP client configs and fail when a server needs a look. Both run the new `predict-then-compile-mcp-check` command, which reports like `audit-mcp` and exits 1 when any server gets a decision other than `Proceed`.
 - `audit-mcp` now flags plain-text Authorization, Proxy-Authorization and Cookie headers
   without printing their values (#102).
 - `audit-mcp` now checks both top-level `mcpServers` and per-project `projects.<path>.mcpServers` in `~/.claude.json`, keeping same-named servers from different projects separate with `name (project)` in text output and a `project` field in `--json` (#106).

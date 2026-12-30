@@ -1,0 +1,35 @@
+# MegaLinter plugin descriptor for predict-then-compile audit-mcp.
+# Usage: https://github.com/sudheervallandas/predict-then-compile#pre-commit-and-megalinter
+descriptor_id: MCP
+descriptor_type: other
+descriptor_label: MCP configs
+file_names_regex:
+  - '\.mcp\.json'
+  - 'mcp\.json'
+  - 'claude_desktop_config\.json'
+  - '\.claude\.json'
+linters:
+  - linter_name: predict-then-compile
+    name: MCP_PREDICT_THEN_COMPILE
+    linter_url: https://github.com/sudheervallandas/predict-then-compile#coding-agents-and-mcp-configs
+    linter_repo: https://github.com/sudheervallandas/predict-then-compile
+    linter_spdx_license: Apache-2.0
+    linter_text: >-
+      Checks how the MCP servers in a client config are set up: unpinned npx,
+      uvx or pipx packages, shell command strings, remote scripts piped into a
+      shell, broad folder access, remote servers over plain http, and secrets
+      written in plain text. It reports the policy decision and the rules that
+      fired for each server, and never prints secret values.
+    cli_executable: predict-then-compile-mcp-check
+    cli_lint_mode: list_of_files
+    supported_cli_lint_modes:
+      - file
+      - list_of_files
+    cli_help_arg_name: --help
+    cli_version_arg_name: --version
+    examples:
+      - predict-then-compile-mcp-check .mcp.json
+      - predict-then-compile-mcp-check .mcp.json .cursor/mcp.json
+    install:
+      dockerfile:
+        - RUN pip install --no-cache-dir predict-then-compile==2.5.0

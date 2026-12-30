@@ -326,13 +326,12 @@ PLUGINS:
 ```
 
 It adds the `MCP_PREDICT_THEN_COMPILE` linter, which checks the same file names and fails the same
-way. MegaLinter recommends pinning plugin URLs to a commit instead of a tag or branch, since a tag
-can be moved.
+way. A tag can be moved, so if you want the plugin pinned for good, put a commit SHA in the URL
+instead of `v2.5.0`, as MegaLinter suggests.
 
 Both run `predict-then-compile-mcp-check`, which prints the `audit-mcp` report and exits 1 when a
-server needs a look. Plain `audit-mcp` keeps exiting 0 after it reports findings. The hook and the
-plugin first ship in the release after 2.4.0. The examples use `v2.5.0`; if that release gets a
-different number, use the tag that release is published under.
+server needs a look, or 2 when a file can't be read. Plain `audit-mcp` still exits 0 after it
+reports findings. Both need predict-then-compile 2.5.0 or later.
 
 ## Pydantic AI
 

@@ -12,3 +12,4 @@ recursive-include examples *.py
 include predict_then_compile/py.typed
 recursive-include tests *.py
 recursive-include policies/community *.md
+include policies/community/catalog.json

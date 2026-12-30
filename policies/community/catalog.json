@@ -1,0 +1,79 @@
+{
+  "catalog": "Predict-then-Compile Community Policy Pack Catalog",
+  "catalog_version": "1.0.0",
+  "updated": "2026-12-29",
+  "repository": "https://github.com/sudheervallandas/predict-then-compile",
+  "license": "Apache-2.0",
+  "release_note": "None of these packs is in a tagged release yet. The latest release, v2.4.0, was tagged on 2026-12-22 before the community folder was added, so each pack will first ship in the next release.",
+  "packs": [
+    {
+      "file": "mcp-file-access.md",
+      "name": "MCP file-access policy",
+      "policy_id": "mcp-file-access-demo",
+      "purpose": "Agents that read, write or delete files through MCP filesystem tools, or through any tool that touches local files, secrets or source control.",
+      "author": {
+        "name": "Sudheer Kumar Vallandas",
+        "github": "sudheervallandas",
+        "as_written": "Sudheer Kumar Vallandas (@sudheervallandas)"
+      },
+      "added_by": {
+        "pull_request": null,
+        "commit": "c2d9f60",
+        "note": "Added directly on main together with the pack template and validation test."
+      },
+      "added_on": "2026-12-22",
+      "first_release": null
+    },
+    {
+      "file": "sql-agent.md",
+      "name": "SQL agent policy",
+      "policy_id": "sql-agent-demo",
+      "purpose": "AI agents that query databases, retrieve records, and insert, update or delete data.",
+      "author": {
+        "name": "Sagnik Banerjee",
+        "github": "Sagnik1315",
+        "as_written": "Sagnik Banerjee"
+      },
+      "added_by": {
+        "pull_request": 45,
+        "commit": "746e013"
+      },
+      "added_on": "2026-12-24",
+      "first_release": null
+    },
+    {
+      "file": "email-agent.md",
+      "name": "Email and messaging agent policy",
+      "policy_id": "email-agent-demo",
+      "purpose": "AI agents that draft, send, reply to, forward or archive emails and chat messages on behalf of a user.",
+      "author": {
+        "name": "Shubham Mohite",
+        "github": "Shubham-Mohite7",
+        "as_written": "Shubham Mohite (@Shubham-Mohite7)"
+      },
+      "added_by": {
+        "pull_request": 57,
+        "commit": "313099d"
+      },
+      "added_on": "2026-12-25",
+      "first_release": null
+    },
+    {
+      "file": "calendar-agent.md",
+      "name": "Calendar and scheduling agent policy",
+      "policy_id": "calendar-agent-demo",
+      "purpose": "AI agents that create, invite attendees to, reschedule, cancel or share details of calendar meetings on behalf of a user.",
+      "author": {
+        "name": "Flavio Martil",
+        "github": "flaviomartil",
+        "as_written": "Flavio Martil (@flaviomartil)"
+      },
+      "added_by": {
+        "pull_request": 98,
+        "commit": "0a293fc"
+      },
+      "added_on": "2026-12-29",
+      "first_release": null
+    }
+  ]
+}

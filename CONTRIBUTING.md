@@ -7,7 +7,7 @@ Thanks for your interest. This project is small and early, so every contribution
 - Pick an issue labeled [`good first issue`](https://github.com/sudheervallandas/predict-then-compile/labels/good%20first%20issue) or [`help wanted`](https://github.com/sudheervallandas/predict-then-compile/labels/help%20wanted).
 - Report a bug, or a policy that loads but behaves unexpectedly.
 - Add tests, examples, or documentation.
-- Contribute a policy pack for a scenario you know: see [`policies/community/`](policies/community/README.md).
+- Contribute a policy pack for a scenario you know: see [`policies/community/`](policies/community/README.md). The [catalog](policies/community/CATALOG.md) lists who wrote each pack and how to cite it.
 - Tell us how you used it (an issue titled "Usage report" is fine).
 
 ## Development setup
@@ -40,6 +40,8 @@ Python 3.9 or later is supported. Please do not use syntax that needs a newer ve
    CI runs the tests on Python 3.9 to 3.13 and type-checks the package with `mypy predict_then_compile`,
    so it's worth running mypy locally too if you changed code under `predict_then_compile/`.
 4. Open a pull request and fill in the template. Link the issue it closes.
+
+[docs/REVIEW_RUBRIC.md](docs/REVIEW_RUBRIC.md) explains how pull requests are reviewed, merged, or closed.
 
 Maintainers aim to respond within a week. Small, focused pull requests are reviewed fastest.
 

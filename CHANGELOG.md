@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 - `audit-mcp` now flags unpinned packages and `@latest` with `pnpm dlx` and `yarn dlx`.
+- `audit-mcp` now reads JSONC MCP configs with comments and trailing commas, including VS Code's `.vscode/mcp.json`.
 
 ## 2.5.0 - 2026-12-29
 

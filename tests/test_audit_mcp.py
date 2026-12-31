@@ -424,6 +424,27 @@ def test_non_dict_server_entry_does_not_crash(tmp_path, capsys):
     assert "broken: Proceed" in capsys.readouterr().out
 
 
+def test_jsonc_comments_and_trailing_commas(tmp_path, capsys):
+    path = tmp_path / "mcp.json"
+    path.write_text(
+        r"""{
+          // VS Code allows line comments
+          "servers": {
+            "remote": { /* and block comments */
+              "url": "https://example.com/mcp",
+              "args": ["escaped quote: \"//\""],
+            },
+          },
+        }""",
+        encoding="utf-8",
+    )
+
+    assert audit_main([str(path), "--json"]) == 0
+    row = rows_by_server(capsys.readouterr().out)["remote"]
+    assert row["intervention"] == "Proceed"
+    assert row["notes"] == []
+
+
 def test_multiple_configs(sample, tmp_path, capsys):
     other = tmp_path / "claude_desktop_config.json"
     other.write_text(json.dumps({"mcpServers": {"extra": {"command": "uvx", "args": ["x==1"]}}}), encoding="utf-8")
@@ -440,6 +461,9 @@ def test_invalid_json_exits_2(tmp_path, capsys):
     path = tmp_path / "bad.json"
     path.write_text("{", encoding="utf-8")
     assert audit_main([str(path)]) == 2
+    output = capsys.readouterr()
+    assert not output.out
+    assert "cannot read" in output.err
 
 
 def test_no_config_exits_2(capsys):

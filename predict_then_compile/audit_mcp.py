@@ -44,6 +44,56 @@ BROAD_PATH = re.compile(
 STARTER_POLICY_PATH = DEFAULT_POLICY_PATH.with_name("coding-agent-starter.yaml")
 
 
+def _strip_jsonc_comments(text: str) -> str:
+    """Remove JSONC comments without changing comment markers inside strings."""
+    out: list[str] = []
+    in_string = False
+    escaped = False
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if in_string:
+            out.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            i += 1
+            continue
+        if char == '"':
+            in_string = True
+            out.append(char)
+            i += 1
+            continue
+        if text.startswith("//", i):
+            i += 2
+            while i < len(text) and text[i] not in "\r\n":
+                i += 1
+            continue
+        if text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            if end == -1:
+                return text
+            out.extend(char for char in text[i : end + 2] if char in "\r\n")
+            i = end + 2
+            continue
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
+def _load_jsonc(text: str) -> Any:
+    """Load strict JSON first, then retry after removing JSONC-only syntax."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        without_comments = _strip_jsonc_comments(text)
+        without_trailing_commas = re.sub(r",(\s*[}\]])", r"\1", without_comments)
+        return json.loads(without_trailing_commas)
+
+
 def servers_in(cfg: dict[str, Any]) -> list[tuple[str, Any, str | None]]:
     """Return ``(name, server, project)`` entries from common MCP client config shapes."""
     out: list[tuple[str, Any, str | None]] = []
@@ -239,7 +289,7 @@ def main(argv: list[str] | None = None, *, fail_on_flagged: bool = False, prog: 
     rows: list[dict[str, Any]] = []
     for c in args.config:
         try:
-            cfg = json.loads(Path(c).expanduser().read_text(encoding="utf-8"))
+            cfg = _load_jsonc(Path(c).expanduser().read_text(encoding="utf-8"))
             if not isinstance(cfg, dict):
                 raise ValueError("top level is not a JSON object")
         except (OSError, ValueError) as exc:
